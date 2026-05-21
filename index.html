@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Matematika Seru Kelas 2 SD</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #e0f7fa; color: #333; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background-color: white; border-radius: 25px; padding: 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); max-width: 600px; width: 100%; text-align: center; border: 5px solid #4fc3f7; }
+        h1 { color: #0288d1; font-size: 28px; margin-bottom: 10px; }
+        .progress { font-size: 16px; color: #757575; margin-bottom: 20px; font-weight: bold; }
+        .question-box { background-color: #fff9c4; padding: 20px; border-radius: 15px; font-size: 20px; line-height: 1.6; margin-bottom: 25px; border: 2px dashed #fbc02d; }
+        .options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .option-btn { background-color: #ffb74d; border: none; color: white; padding: 15px 10px; font-size: 18px; font-weight: bold; border-radius: 15px; cursor: pointer; box-shadow: 0 5px #f57c00; }
+        .option-btn.correct { background-color: #81c784 !important; box-shadow: 0 5px #388e3c !important; }
+        .option-btn.wrong { background-color: #e57373 !important; box-shadow: 0 5px #d32f2f !important; }
+        #feedback { margin-top: 20px; font-size: 22px; font-weight: bold; min-height: 30px; }
+        .next-btn, .restart-btn { background-color: #4db6ac; color: white; border: none; padding: 12px 30px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; margin-top: 20px; box-shadow: 0 5px #00796b; }
+        .hide { display: none; }
+        .review-container { text-align: left; margin-top: 25px; background-color: #f9f9f9; padding: 15px; border-radius: 15px; border: 1px solid #ddd; max-height: 300px; overflow-y: auto; }
+        .review-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 16px; line-height: 1.4; }
+        .review-item:last-child { border-bottom: none; }
+        .status-correct { color: #2e7d32; font-weight: bold; }
+        .status-wrong { color: #c62828; font-weight: bold; }
+        @media (max-width: 480px) { .options-container { grid-template-columns: 1fr; } h1 { font-size: 22px; } .question-box { font-size: 18px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="quiz-screen">
+        <h1>✏️ Kuis Matematika Seru ✨</h1>
+        <div class="progress" id="progress">Soal 1 dari 10</div>
+        <div class="question-box" id="question">Memuat soal...</div>
+        <div class="options-container" id="options"></div>
+        <div id="feedback"></div>
+        <button id="next-button" class="next-btn hide" onclick="nextQuestion()">Soal Selanjutnya ➡️</button>
+    </div>
+    <div id="result-screen" class="hide">
+        <h1>🎉 Hore! Selesai! 🎉</h1>
+        <div style="font-size: 24px; margin-bottom: 10px; color: #0288d1;" id="score-text"></div>
+        <p style="font-size: 18px; margin: 0;">Mari kita lihat hasil pekerjaanmu di bawah ini: </p>
+        <div class="review-container" id="review-container"></div>
+        <button class="restart-btn" onclick="restartQuiz()">Main Lagi 🔄</button>
+    </div>
+</div>
+<script>
+    const quizData = [
+        { q: "Budi memiliki 3 kotak pensil. Setiap kotak berisi 5 pensil. Berapa jumlah seluruh pensil yang dimiliki Budi?", a: ["15 pensil", "8 pensil", "12 pensil", "20 pensil"], correct: 0 },
+        { q: "Siti mempunyai 12 buah jeruk. Ia ingin membagikan jeruk tersebut kepada 4 orang temannya sama banyak. Berapa jeruk yang didapatkan setiap teman Siti?", a: ["2 jeruk", "3 jeruk", "4 jeruk", "5 jeruk"], correct: 1 },
+        { q: "Di sebuah parkiran terdapat 5 sepeda motor. Setiap sepeda motor memiliki 2 roda. Berapa jumlah total roda sepeda motor di parkiran tersebut?", a: ["7 roda", "10 roda", "12 roda", "15 roda"], correct: 1 },
+        { q: "Ibu guru membawa 15 buku cerita. Buku-buku tersebut ditaruh ke dalam 3 rak sama banyak. Berapa banyak buku di setiap rak?", a: ["3 buku", "4 buku", "5 buku", "6 buku"], correct: 2 },
+        { q: "Ayam betina milik paman bertelur. Ada 4 sarang ayam, dan setiap sarang berisi 3 butir telur. Berapa jumlah seluruh telur ayam paman?", a: ["7 butir", "10 butir", "12 butir", "14 butir"], correct: 2 },
+        { q: "Dino mempunyai 16 kelereng. Ia ingin menyimpannya ke dalam 2 botol dengan jumlah yang sama. Berapa kelereng isi setiap botol?", a: ["6 kelereng", "8 kelereng", "9 kelereng", "10 kelereng"], correct: 1 },
+        { q: "Lani membeli 2 bungkus permen. Setiap bungkus berisi 10 permen. Berapa jumlah permen yang dibeli Lani seluruhnya?", a: ["12 permen", "15 permen", "20 permen", "22 permen"], correct: 2 },
+        { q: "Ayah membawa 20 buah biskuit untuk 5 anaknya. Jika biskuit itu dibagi sama banyak, berapa biskuit yang diterima setiap anak?", a: ["3 biskuit", "4 biskuit", "5 biskuit", "6 biskuit"], correct: 1 },
+        { q: "Edo menanam pohon cabai dalam 6 pot. Setiap pot tumbuh 3 pohon cabai. Berapa jumlah seluruh pohon cabai Edo?", a: ["9 pohon", "12 pohon", "18 pohon", "20 pohon"], correct: 2 },
+        { q: "Rara mempunyai 18 jepit rambut. Ia ingin membagikannya kepada 3 orang sepupunya sama banyak. Berapa jepit rambut yang diterima setiap sepupu?", a: ["5 jepit", "6 jepit", "7 jepit", "8 jepit"], correct: 1 }
+    ];
+    let currentQuestionIndex = 0, score = 0, answered = false, userAnswers = [];
+    function startQuiz() { currentQuestionIndex = 0; score = 0; userAnswers = []; document.getElementById('quiz-screen').classList.remove('hide'); document.getElementById('result-screen').classList.add('hide'); showQuestion(); }
+    function showQuestion() { answered = false; document.getElementById('feedback').innerHTML = ""; document.getElementById('next-button').classList.add('hide'); let currentQuestion = quizData[currentQuestionIndex]; document.getElementById('progress').innerText = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`; document.getElementById('question').innerText = currentQuestion.q; document.getElementById('options').innerHTML = ""; currentQuestion.a.forEach((option, index) => { const button = document.createElement('button'); button.innerText = option; button.classList.add('option-btn'); button.onclick = () => selectAnswer(index, button); document.getElementById('options').appendChild(button); }); }
+    function selectAnswer(selectedIndex, clickedButton) { if (answered) return; answered = true; let currentQuestion = quizData[currentQuestionIndex], correctIndex = currentQuestion.correct, buttons = document.getElementById('options').getElementsByClassName('option-btn'); let isCorrect = (selectedIndex === correctIndex); userAnswers.push({ questionText: currentQuestion.q, userChoice: currentQuestion.a[selectedIndex], correctChoice: currentQuestion.a[correctIndex], status: isCorrect }); if (isCorrect) { clickedButton.classList.add('correct'); document.getElementById('feedback').innerHTML = "<span style='color: #388e3c;'>🎉 Hebat! Jawabanmu Benar! 🌟</span>"; score++; } else { clickedButton.classList.add('wrong'); buttons[correctIndex].classList.add('correct'); document.getElementById('feedback').innerHTML = "<span style='color: #d32f2f;'>Ayo coba lagi di soal berikutnya! 💪</span>"; } document.getElementById('next-button').classList.remove('hide'); }
+    function nextQuestion() { currentQuestionIndex++; if (currentQuestionIndex < quizData.length) { showQuestion(); } else { showResults(); } }
+    function showResults() { document.getElementById('quiz-screen').classList.add('hide'); document.getElementById('result-screen').classList.remove('hide'); document.getElementById('score-text').innerText = `Kamu menjawab benar ${score} dari ${quizData.length} soal.`; const reviewContainer = document.getElementById('review-container'); reviewContainer.innerHTML = ""; userAnswers.forEach((ans, idx) => { const item = document.createElement('div'); item.classList.add('review-item'); if (ans.status) { item.innerHTML = `<strong>Soal ${idx + 1}:</strong> ${ans.questionText}<br><span class="status-correct">✔️ Benar</span> (Jawaban: ${ans.userChoice})`; } else { item.innerHTML = `<strong>Soal ${idx + 1}:</strong> ${ans.questionText}<br><span class="status-wrong">❌ Salah</span> (Kamu memilih: ${ans.userChoice})<br><small style="color:#555;">💡 Jawaban betul: <strong>${ans.correctChoice}</strong></small>`; } reviewContainer.appendChild(item); }); }
+    function restartQuiz() { startQuiz(); }
+    startQuiz();
+</script>
+</body>
+</html>
+
